@@ -91,6 +91,16 @@ details{margin-top:10px;border-radius:16px;background:var(--paper);padding:0 18p
 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;padding:16px 0;font-weight:600;color:var(--brown)}
 summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--red);font-size:22px;line-height:1}details[open] summary:after{content:"−"}
 details p{margin:0;padding:0 0 18px}
+.note{margin-top:14px;padding:22px 20px 14px;background:#FFFDF6;border-radius:4px;box-shadow:0 8px 22px rgba(74,39,28,.14);transform:rotate(-.7deg);position:relative}
+.note:before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;background:rgba(123,0,4,.16);transform:rotate(1.5deg)}
+.note p:first-child{margin:0;font-size:17px;font-weight:500}.note .re{margin-top:2px}
+#ok{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:8px;padding:0;border:0;background:none;color:var(--red)}
+#ok i{width:28px;height:28px;border:2px solid var(--red);border-radius:8px;position:relative}
+#ok[aria-pressed=true] i{background:var(--red)}#ok[aria-pressed=true] i:after{content:"";position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid #FFFDF6;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.soon{display:flex;align-items:center;gap:16px;border:1.5px dashed #C9B8A6;background:none}
+.soon i{flex:none;width:52px;height:52px;border-radius:50%;background:var(--tint);position:relative}.soon i:after{content:"";position:absolute;left:20px;top:16px;border-left:16px solid #A98F7E;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.soon b{display:block;font-weight:600;color:var(--brown)}.soon span{font-size:15px;color:var(--soft)}
+audio{display:block;width:100%}
 .echo p:first-child{margin-top:0}
 .club .pay{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#E6D2C6;text-align:center}
 .more{display:block;text-align:center;padding:14px;color:#FBF6EE;font-weight:500;text-underline-offset:3px}
@@ -101,13 +111,21 @@ details p{margin:0;padding:0 0 18px}
 <main id="app" tabindex="-1"></main>
 <script>
 /* ============ НАСТРОЙКИ ============
-   CLUB   ссылка на оплату клуба, PRICE его цена. SITE сайт клуба.
-   SUPPORT аккаунт поддержки без @, туда ведет запись на сессию. Пусто: блока записи нет.
-   CHANNEL канал Лили. APP ссылка на мини апп (https://t.me/бот/имя), пусто: кнопки «Отправить подруге» нет.
-   STATS  адрес Google-скрипта. Пусто: ничего не отправляется. Уходят только
-          «начала», «дошла до конца», нажатия кнопок и метка источника (?s=ig), без ответов и имени. */
-var CFG = { CLUB:'https://t.me/tribute/app?startapp=s1f7J', PRICE:'1 990 ₽', SITE:'https://lia-zhe.github.io/', SUPPORT:'mari_loseva', CHANNEL:'https://t.me/Liazhe_tg', APP:'', STATS:'',
- /* Тема месяца показывается до этой даты включительно, потом строка исчезает сама */
+   CLUB    оплата клуба, PRICE цена. SITE сайт клуба, к нему добавляется код результата ?r=0..3.
+   SUPPORT поддержка без @, туда ведет запись на сессию. CHANNEL канал Лили.
+   URL     адрес теста, его отправляют подруге. Появится мини апп, можно поставить https://t.me/бот/имя
+   BOT     имя бота без @. Пусто: вместо бота человек отправляет маленькое дело себе в Избранное.
+           Бот получает только код результата и источник, например ?start=r2_ig (или calm_ig).
+   AUDIO   четыре ссылки на стихи голосом Лили, по порядку результатов 0, 1, 2, 3. Пусто: стоит заглушка «скоро».
+   STATS   Google Форма, которая пишет в таблицу. url пустой: ничего не отправляется.
+           Уходят шаг, код результата и источник. Имена и ответы не отправляются.
+   MONTH   тема месяца, строка сама исчезнет после даты TILL. */
+var CFG = {
+ CLUB:'https://t.me/tribute/app?startapp=s1f7J', PRICE:'1 990 ₽', SITE:'https://florise-web.github.io/mezhdu-nami/',
+ SUPPORT:'mari_loseva', CHANNEL:'https://t.me/Liazhe_tg', URL:'https://florise-web.github.io/lilia-test/',
+ BOT:'', AUDIO:['','','',''],
+ STATS:{url:'https://docs.google.com/forms/d/e/1FAIpQLSfsOP8OdLoMTvzHBJyzZqYQR8zvQbrlh7Byki3qCju3u_2DRQ/formResponse',
+  step:'entry.1177753546', result:'entry.1181261377', source:'entry.723372986'},
  MONTH:'Моя следующая глава', TILL:'2027-01-13' };
 
 /* Темы: 0 сильная, 1 кручу в голове, 2 удобная, 3 все поняла, живу по-старому. Минус один: спокойный ответ. */
@@ -173,8 +191,9 @@ var HERO='data:image/webp;base64,UklGRij8AABXRUJQVlA4IBz8AADwFASdASrAAwAFPmEulEg
 var tg=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#F0ECE0');tg.setBackgroundColor('#F0ECE0');}catch(e){}}
 var app=document.getElementById('app'),ans=[],i=-1,busy=false,T=Q.length;
-var SRC=(function(){var s='';try{s=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';}catch(e){}if(!s)try{var p=new URLSearchParams(location.search);s=p.get('s')||p.get('utm_source')||'';}catch(e){}return String(s).slice(0,40);})();
-function stat(w){if(!CFG.STATS)return;try{fetch(CFG.STATS,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({test:'Нужен ли мне психолог',event:w,source:SRC})}).catch(function(){});}catch(e){}}
+var SRC=(function(){var s='';try{s=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';}catch(e){}if(!s)try{var p=new URLSearchParams(location.search);s=p.get('s')||p.get('utm_source')||'';}catch(e){}return String(s).replace(/[^\w-]/g,'').slice(0,30);})();
+var RES='';
+function stat(w){var f=CFG.STATS;if(!f.url)return;try{var d={};d[f.step]=w;d[f.result]=RES;d[f.source]=SRC||'без метки';fetch(f.url,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams(d)}).catch(function(){});}catch(e){}}
 function $(s){return app.querySelector(s);}
 function all(s,f){[].forEach.call(app.querySelectorAll(s),f);}
 function show(h,inner){app.style.paddingTop='';app.className=inner?'in':'';app.innerHTML=h;window.scrollTo(0,0);busy=false;app.focus({preventScroll:true});if(tg)try{i>=0?tg.BackButton.show():tg.BackButton.hide();}catch(e){}}
@@ -189,8 +208,8 @@ function intro(){i=-1;
  '<p>Тут десять ситуаций из обычной жизни. Выбирай, как бывает у тебя, а в конце я скажу, нужен ли тебе психолог и с чего начать.</p>'+
  '<button class="btn" id="go">Проверить себя за 2 минуты</button>'+
  say('Отвечай честно, твои ответы никто не увидит. Если ничего не подходит, выбери самое похожее или пропусти вопрос.')+
- '<p class="sm ft">Ответы остаются у тебя в телефоне. Это тест для размышления, диагнозов он не ставит. 18+</p>');
- $('#go').onclick=function(){stat('начала');ans=[];i=0;step();};
+ '<p class="sm ft">Твои ответы никуда не уходят. Мы считаем только, сколько человек прошли тест и какие у них результаты, без имен.'+(CFG.BOT?' Если откроешь бота, он узнает твой результат и откуда ты пришла.':'')+' Это тест для размышления, диагнозов он не ставит. 18+</p>');
+ $('#go').onclick=function(){RES='';stat('начала');ans=[];i=0;step();};
 }
 function step(){
  var q=Q[i],cur=ans[i],h='<div class="bar"><i style="width:'+((i+1)/(T+1)*100)+'%"></i></div><div class="cnt">'+(i+1)+' из '+T+'</div>';
@@ -206,32 +225,49 @@ function step(){
  $('#sk').onclick=function(){if(busy)return;busy=true;ans[i]=null;go('');};
  $('#bk').onclick=back;
 }
+function link(src){return CFG.URL+(CFG.URL.indexOf('t.me/')>0?'?startapp=':'?s=')+src;}
+function share(src,text){return 'https://t.me/share/url?url='+encodeURIComponent(link(src))+'&text='+encodeURIComponent(text);}
+function chan(t){return '<div class="card"><p>'+t+'</p><a class="btn g" id="ch" href="'+CFG.CHANNEL+'" target="_blank" rel="noopener">Канал Лили</a></div>';}
 function result(){
- stat('дошла до конца');i=T;
+ i=T;
  var s=[0,0,0,0],n=0;Q.forEach(function(q,k){if(ans[k]==null)return;var a=q.o[ans[k]][1];if(a>=0){s[a]++;n++;}});
  var w=s.indexOf(Math.max.apply(null,s)),r=R[w],calm=n<4,few=ans.filter(function(x){return x!=null;}).length<4,K=few?FEW:CALM; /* меньше четырех узнаваний из десяти: честно говорим, что срочности нет */
  var e=Q.map(function(q,k){return ans[k]!=null&&q.o[ans[k]][1]===w?[q.t,q.o[ans[k]][0]]:0;}).filter(Boolean).slice(0,3);
  var d=new Date(),now=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
- var h='<div class="res"><span>'+(calm?K.b:'Да, психолог тебе пригодится')+'</span><h1>'+(calm?K.h:r.h)+'</h1><p>'+(calm?K.p:r.p)+'</p></div>';
+ var h='<div class="res"><span>'+(calm?K.b:'С этим не обязательно справляться одной')+'</span><h1>'+(calm?K.h:r.h)+'</h1><p>'+(calm?K.p:r.p)+'</p></div>';
  if(n)h+='<h2>'+(calm?'Но кое-что все-таки зацепило':'Вот что ты выбирала')+'</h2><div class="card echo">'+e.map(function(x){return '<p><span class="sm">'+x[0]+'</span><br>'+x[1]+'</p>';}).join('')+'</div>';
  if(!calm)h+=say(r.say)+'<p>С таким к психологу как раз и приходят. Ждать, пока станет хуже, не нужно.</p>';
- h+='<h2>'+(calm?'Если просто интересно':'Если к личному психологу пока не готова, начни с клуба')+'</h2>'+
+ RES=few?'мало ответов':calm?'calm':'r'+w;stat('дошла до конца');
+ var code=(calm?'calm':'r'+w)+(SRC?'_'+SRC:''),au=!calm&&CFG.AUDIO[w];
+ if(au)h+='<div id="au"><h2>Я тебе кое-что почитаю</h2><div class="card"><audio controls preload="none" src="'+au+'"></audio></div></div>';
+ else if(!calm)h+='<h2>Я тебе кое-что почитаю</h2><div class="card soon"><i aria-hidden="true"></i><div><b>Здесь будет мой стих</b><span>Скоро запишу его голосом, специально для этого результата.</span></div></div>';
+ if(n)h+='<h2>Одно маленькое дело на сегодня</h2><div class="note"><p>'+r.st+'</p><button id="ok" aria-pressed="false"><i></i><span>Попробую</span></button><p class="re" id="okr" aria-live="polite"></p></div>';
+ if(CFG.BOT)h+='<a class="btn" id="bt" href="https://t.me/'+CFG.BOT+'?start='+code+'" target="_blank" rel="noopener">Забрать стих и шаг в Telegram</a>';
+ else{
+  if(n)h+='<a class="btn" id="me" href="'+share('note','Мое маленькое дело на сегодня: '+r.st)+'" target="_blank" rel="noopener">Отправить себе, чтобы не забыть</a><p class="sm" style="text-align:center">Откроется Telegram. Выбери «Избранное», и записка останется у тебя.</p>';
+  h+=chan('А чтобы нам не потеряться, приходи ко мне в канал. Там мои стихи и посты о психологии.');
+ }
+ h+='<h2>'+(calm?'Если просто интересно':'Куда с этим пойти')+'</h2>'+(calm?'':'<p>Если хочется разобрать именно твою историю, нужны личные встречи. А клуб подойдет, чтобы понемногу пробовать новое в своем темпе.</p>')+
  '<div class="club" id="club"><span>Самый недорогой вариант</span><h3>Клуб «Между нами»</h3><div class="pr">'+CFG.PRICE+' <small>за целый месяц</small></div><p>'+(calm?CALM.c:r.c)+'</p>'+
  '<ul><li>мои подкасты и короткие практики в записи</li><li>стихи и вопросы к ним</li><li>одна «маленькая смелость» в месяц</li><li>чат, где можно писать или просто читать</li></ul>'+
  (now<=CFG.TILL?'<p>Сейчас у нас тема <b>«'+CFG.MONTH+'»</b>. Разбираемся, что взять с собой дальше, а что пора оставить.</p>':'')+
- '<a class="btn" id="cl" href="'+CFG.CLUB+'" target="_blank" rel="noopener">Хочу в клуб</a><a class="more" id="si" href="'+CFG.SITE+'" target="_blank" rel="noopener">Посмотреть, что внутри</a><p class="pay">При оплате выбери «1 месяц». Сервис Tribute добавит комиссию, около 90 ₽. Подписка продлевается сама, отключить ее можно в любой момент.</p></div>'+
+ '<a class="btn" id="cl" href="'+CFG.CLUB+'" target="_blank" rel="noopener">Хочу в клуб</a><a class="more" id="si" href="'+CFG.SITE+(calm?'':'?r='+w)+'" target="_blank" rel="noopener">Посмотреть, что внутри</a><p class="pay">При оплате выбери «1 месяц». Сервис Tribute добавит комиссию, около 90 ₽. Подписка продлевается сама, отключить ее можно в любой момент.</p></div>'+
  (CFG.SUPPORT?'<div class="card"><h3>Хочешь поговорить со мной лично?</h3><p>Можно записаться ко мне на сессию. Это час онлайн, и говорим мы только о тебе. Напиши в поддержку, там подскажут свободное время и цену.</p><a class="btn g" id="se" href="https://t.me/'+CFG.SUPPORT+'?text='+encodeURIComponent('Здравствуйте! Прошла тест «Нужен ли мне психолог?» и хочу записаться к Лиле на личную сессию.')+'" target="_blank" rel="noopener">Записаться на сессию</a><p class="sm" style="text-align:center">Поддержка: @'+CFG.SUPPORT+'</p></div>':'')+
  '<p class="sm">Клуб не заменяет личную работу с психологом, личных разборов в нем нет.</p>'+
  '<h2>Если сомневаешься</h2>'+F.map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>';}).join('');
- if(n)h+='<h2>Что попробовать сегодня вечером</h2><div class="card"><p>'+r.st+'</p></div>';
- h+='<p style="margin-top:36px">Если в клуб пока не хочешь, приходи в канал. Там мои стихи и посты о психологии.</p><a class="btn g" id="ch" href="'+CFG.CHANNEL+'" target="_blank" rel="noopener">Канал Лили</a>'+
- (CFG.APP?'<a class="btn g" id="sh" href="https://t.me/share/url?url='+encodeURIComponent(CFG.APP)+'&text='+encodeURIComponent('Прошла тест «Нужен ли мне психолог?», попробуй и ты')+'" target="_blank" rel="noopener">Отправить подруге</a>':'')+
+ if(CFG.BOT)h+=chan('Если в клуб пока не хочешь, приходи в канал. Там мои стихи и посты о психологии.');
+ h+='<h2>Узнала в этом подругу?</h2><p>Отправь ей тест. Иногда так проще начать разговор, чем спрашивать «как ты».</p><a class="btn g" id="sh" href="'+share('friend','Прошла тест «Нужен ли мне психолог?», попробуй и ты')+'" target="_blank" rel="noopener">Отправить подруге</a>'+
  '<p class="sm ft">Если сейчас совсем тяжело или не хочется жить, не оставайся одна и не жди клуба. Телефон психологической помощи МЧС России, круглосуточно: <a class="tel" href="tel:+74959895050">+7 495 989-50-50</a>. Если есть опасность, звони <a class="tel" href="tel:112">112</a>.</p><button class="lnk" id="ag">Пройти еще раз</button>'+
  '<div class="stick" id="st"><a class="btn" id="cl2" href="'+CFG.CLUB+'" target="_blank" rel="noopener">В клуб за '+CFG.PRICE+'</a></div>';
  show(h,1);app.style.paddingTop='0';
  var past=function(){var c=$('#club'),b=$('#st');if(c&&b){var q=c.getBoundingClientRect();b.className='stick'+(q.bottom<60?' on':'');}};
  window.onscroll=past;
- [['#cl','клуб'],['#cl2','клуб снизу'],['#si','сайт'],['#se','сессия'],['#ch','канал'],['#sh','подруге']].forEach(function(x){var a=$(x[0]);if(a)a.onclick=function(e){stat('нажала: '+x[1]);if(tg&&/^https:\/\/t\.me\//.test(a.href)){e.preventDefault();try{tg.openTelegramLink(a.href);}catch(z){location.href=a.href;}}};});
+ [['#bt','бот'],['#me','записка себе'],['#cl','клуб'],['#cl2','клуб снизу'],['#si','сайт клуба'],['#se','сессия'],['#ch','канал'],['#sh','подруге']].forEach(function(x){var a=$(x[0]);if(a)a.onclick=function(e){stat('нажала: '+x[1]);
+  if(tg&&/^https:\/\/t\.me\//.test(a.href)){e.preventDefault();try{tg.openTelegramLink(a.href);}catch(z){location.href=a.href;}}
+  /* В обычном браузере телефона открываем меню «Поделиться», там есть любые мессенджеры */
+  else if(x[0]==='#sh'&&navigator.share){e.preventDefault();navigator.share({text:'Прошла тест «Нужен ли мне психолог?», попробуй и ты',url:link('friend')}).catch(function(z){if(z.name!=='AbortError')location.href=a.href;});}};});
+ var ok=$('#ok');if(ok)ok.onclick=function(){var on=ok.getAttribute('aria-pressed')!=='true';ok.setAttribute('aria-pressed',on);$('#okr').textContent=on?'Договорились! Если получится криво, все равно считается.':'';if(on){tap();stat('попробую');}};
+ var m=app.querySelector('audio');if(m){m.onerror=function(){var b=$('#au');if(b)b.hidden=true;};m.onplay=function(){m.onplay=null;stat('включила стих');};}
  $('#ag').onclick=intro;
 }
 intro();
