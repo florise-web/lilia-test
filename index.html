@@ -92,6 +92,7 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--red);font-size:22px;line-height:1}details[open] summary:after{content:"−"}
 details p{margin:0;padding:0 0 18px}
 .echo p:first-child{margin-top:0}
+.club .pay{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#E6D2C6;text-align:center}
 .more{display:block;text-align:center;padding:14px;color:#FBF6EE;font-weight:500;text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -216,7 +217,7 @@ function result(){
  '<div class="club" id="club"><span>Самый недорогой вариант</span><h3>Клуб «Между нами»</h3><div class="pr">'+CFG.PRICE+' <small>за целый месяц</small></div><p>'+(calm?CALM.c:r.c)+'</p>'+
  '<ul><li>мои подкасты и короткие практики, все в записи</li><li>стихи, в которых узнаешь себя</li><li>маленькая смелость: один шаг в месяц</li><li>чат со своими, где можно и просто помолчать</li></ul>'+
  (now<=CFG.TILL?'<p>Тема сейчас: <b>«'+CFG.MONTH+'»</b>. Что взять с собой дальше, а что давно пора выложить.</p>':'')+
- '<a class="btn" id="cl" href="'+CFG.CLUB+'" target="_blank" rel="noopener">Хочу в клуб</a><a class="more" id="si" href="'+CFG.SITE+'" target="_blank" rel="noopener">Посмотреть, что внутри</a></div>'+
+ '<a class="btn" id="cl" href="'+CFG.CLUB+'" target="_blank" rel="noopener">Хочу в клуб</a><a class="more" id="si" href="'+CFG.SITE+'" target="_blank" rel="noopener">Посмотреть, что внутри</a><p class="pay">На странице оплаты выбери «1 месяц». Сверху Tribute добавит небольшую комиссию. Подписка продлевается сама, отключить можно в любой момент.</p></div>'+
  (CFG.SUPPORT?'<div class="card"><h3>Хочешь поговорить со мной лично?</h3><p>Можно записаться на сессию: час онлайн, только ты и я. Напиши в поддержку, там подскажут свободное время и цену.</p><a class="btn g" id="se" href="https://t.me/'+CFG.SUPPORT+'?text='+encodeURIComponent('Здравствуйте! Прошла тест «Нужен ли мне психолог?» и хочу записаться к Лиле на личную сессию.')+'" target="_blank" rel="noopener">Записаться на сессию</a><p class="sm" style="text-align:center">Поддержка: @'+CFG.SUPPORT+'</p></div>':'')+
  '<p class="sm">Клуб не заменяет личную работу с психологом, личных разборов в нем нет.</p>'+
  '<h2>Если сомневаешься</h2>'+F.map(function(x){return '<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>';}).join('');
