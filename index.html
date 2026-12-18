@@ -136,6 +136,12 @@ audio{display:block;width:100%}
 .result-steps li::before{content:counter(rs);position:absolute;left:0;top:0;width:24px;height:24px;border:1px solid var(--red);color:var(--red);font-weight:600;line-height:22px;text-align:center;border-radius:50%;font-size:13px}
 .result-steps li+li::before{top:16px}
 .result-help{margin-top:22px}
+
+/* Keep the byline below the handwritten headline, away from its descenders. */
+.hero{padding-bottom:32px}
+.hero div{bottom:38px}
+.hero h1{margin-top:0;line-height:1.12}
+.hero div span{display:block;margin-top:12px;line-height:1.4;text-align:center;font-size:clamp(12px,3.3vw,14px)}
 </style>
 </head>
 <body>
@@ -909,7 +915,7 @@ function back(){transition++;busy=false;if(i<0)return;i--;i<0?intro():step();}
 if(tg)try{tg.BackButton.onClick(back);}catch(e){}
 function shuffle(q){var a=q.o.map(function(o,j){return j;});for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),x=a[j];a[j]=a[k];a[k]=x;}return a;}
 function intro(){i=-1;transition++;
- show('<div class="hero"><img class="ph" src="'+HERO+'" alt="Лиля Миразимова"><div><span>Тест Лили Миразимовой, психолога</span><h1>А нужен ли мне психолог?</h1></div><img class="torn" src="'+TORN+'" alt=""></div>'+
+ show('<div class="hero"><img class="ph" src="'+HERO+'" alt="Лиля Миразимова"><div><h1>А нужен ли мне психолог?</h1><span>Тест Лили Миразимовой, психолога</span></div><img class="torn" src="'+TORN+'" alt=""></div>'+
  '<p class="big">Что ты уже знаешь о себе, а что еще интересно открыть?</p>'+
  '<p>Иногда все хорошо, а тебе просто хочется узнать о себе что-нибудь еще. Я собрала 24 вопроса про обычную жизнь: твои привычки, желания, отношения с людьми и то, что хочется попробовать. Вспомни, как было у тебя в последние четыре недели.</p>'+
  '<button class="btn" id="go">Пройти тест за 5–7 минут</button>'+
