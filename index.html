@@ -142,6 +142,11 @@ audio{display:block;width:100%}
 .hero div{bottom:38px}
 .hero h1{margin-top:0;line-height:1.12}
 .hero div span{display:block;margin-top:12px;line-height:1.4;text-align:center;font-size:clamp(12px,3.3vw,14px)}
+
+.follow-bottom{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);text-align:center}
+.follow-bottom>p:first-child{font-size:17px;font-weight:600;color:var(--brown);line-height:1.4;margin:0}
+.follow-bottom .btn{width:100%;margin-top:14px}
+.follow-bottom .follow-free{font-size:12px;color:var(--soft);margin-top:9px}
 </style>
 </head>
 <body>
@@ -958,19 +963,22 @@ function result(){
  if(examples.length)h+='<h2>Что ты отметила в ответах</h2><div class="card echo">'+examples.map(function(x){return '<p><span class="sm">'+x.t+'</span><br>'+x.a+'</p>';}).join('')+'</div>';
  }
  h+='<h2>Почему так может происходить</h2><div class="card result-detail"><p>'+why+'</p></div>'+say(voice)+
- '<h2>Как может выглядеть твоя точка Б</h2><div class="card result-future"><p>'+future+'</p></div>'+
- '<h2>С чего можно начать</h2><div class="card result-steps"><ol>'+steps.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></div>'+
- '<h2>Попробуй сегодня</h2><div class="note"><p>'+action+'</p></div>'+extra+support;
- if(d.mode!=='few')h+='<p class="sm result-help">Если переживания мешают твоей повседневной жизни или ты чувствуешь, что хочется поддержки, можно обсудить их с психологом. Не обязательно ждать, пока станет тяжело.</p>';
- h+='<p class="sm">Это не диагноз и не оценка твоей личности. Тест предлагает тему, на которую можно посмотреть с любопытством.</p>'+
+ '<h2>Как может выглядеть твоя точка Б</h2><div class="card result-future"><p>'+future+'</p></div>';
+ h+=
  '<section class="follow-card" aria-label="Приглашение в канал">'+
  '<div class="follow-author"><img src="'+AV+'" alt="Лиля Миразимова"><div><strong>Лиля Миразимова</strong><span>Психолог и поэт</span></div></div>'+
  '<h2>'+offerTitle+'</h2><p>'+topic+'</p>'+
  '<div class="follow-contents"><h3>О чем еще говорим в канале</h3><ul><li>Как замечать свои привычные сценарии.</li><li>Как отличать свои желания от чужих ожиданий.</li><li>Как находить слова для того, что чувствуешь.</li></ul><p>Через психологию, личные истории и стихи.</p></div>'+
  '<p class="follow-invite">Приходи. Если тебе близко то, о чем мы здесь говорили, подпишись. Мне хочется, чтобы у тебя было место, где интересно узнавать себя просто так, не дожидаясь, пока что-то пойдет не так.</p>'+
  '<a class="btn" id="ch" href="'+CFG.CHANNEL+(post?'/'+post:'')+'" target="_blank" rel="noopener">'+(post?'Читать пост и подписаться':'Перейти в канал и подписаться')+'</a><p class="follow-free">Открытый Telegram-канал · бесплатно</p></section>';
+
+ h+='<h2>С чего можно начать</h2><div class="card result-steps"><ol>'+steps.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></div>'+
+ '<h2>Попробуй сегодня</h2><div class="note"><p>'+action+'</p></div>'+extra+support;
+ if(d.mode!=='few')h+='<p class="sm result-help">Если переживания мешают твоей повседневной жизни или ты чувствуешь, что хочется поддержки, можно обсудить их с психологом. Не обязательно ждать, пока станет тяжело.</p>';
+ h+='<p class="sm">Это не диагноз и не оценка твоей личности. Тест предлагает тему, на которую можно посмотреть с любопытством.</p>'+
+ '<div class="follow-bottom"><p>Продолжим знакомство с собой в Telegram?</p><a class="btn" id="ch-bottom" href="'+CFG.CHANNEL+(post?'/'+post:'')+'" target="_blank" rel="noopener">Перейти в канал и подписаться</a><p class="follow-free">Открытый Telegram-канал · бесплатно</p></div>';
  show(h,1);app.style.paddingTop='0';
- var a=$('#ch');a.onclick=function(e){if(tg){e.preventDefault();try{tg.openTelegramLink(a.href);}catch(z){location.href=a.href;}}};
+ all('#ch, #ch-bottom',function(a){a.onclick=function(e){if(tg){e.preventDefault();try{tg.openTelegramLink(a.href);}catch(z){location.href=a.href;}}};});
 }
 intro();
 </script>
