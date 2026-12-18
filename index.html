@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>А чего хочется тебе самой?</title>
+<title>А нужен ли мне психолог?</title>
 <meta name="description" content="24 вопроса о себе, 5–7 минут. Тест психолога Лили Миразимовой.">
-<meta property="og:title" content="А чего хочется тебе самой?">
+<meta property="og:title" content="А нужен ли мне психолог?">
 <meta property="og:description" content="24 вопроса о себе, 5–7 минут. Тест психолога Лили Миразимовой (Лиа Жэ).">
 <meta name="theme-color" content="#F0ECE0">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -852,12 +852,12 @@ function back(){transition++;busy=false;if(i<0)return;i--;i<0?intro():step();}
 if(tg)try{tg.BackButton.onClick(back);}catch(e){}
 function shuffle(q){var a=q.o.map(function(o,j){return j;});for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),x=a[j];a[j]=a[k];a[k]=x;}return a;}
 function intro(){i=-1;transition++;
- show('<div class="hero"><img class="ph" src="'+HERO+'" alt="Лиля Миразимова"><div><span>Тест Лили Миразимовой, психолога</span><h1>А чего хочется тебе самой?</h1></div><img class="torn" src="'+TORN+'" alt=""></div>'+
+ show('<div class="hero"><img class="ph" src="'+HERO+'" alt="Лиля Миразимова"><div><span>Тест Лили Миразимовой, психолога</span><h1>А нужен ли мне психолог?</h1></div><img class="torn" src="'+TORN+'" alt=""></div>'+
  '<p class="big">Что ты уже знаешь о себе, а что еще интересно открыть?</p>'+
  '<p>Иногда все хорошо, а тебе просто хочется узнать о себе что-нибудь еще. Я собрала 24 вопроса про обычную жизнь: твои привычки, желания, отношения с людьми и то, что хочется попробовать. Вспомни, как было у тебя в последние четыре недели.</p>'+
  '<button class="btn" id="go">Пройти тест за 5–7 минут</button>'+
  say('Здесь нет правильных ответов и не нужно искать в себе проблему. Выбирай, как часто это бывает у тебя. Если ситуация не знакома, пропусти вопрос.')+
- '<p class="sm ft">Ответы не отправляются и не сохраняются после закрытия страницы. Это авторский тест для самостоятельного размышления, не психологическая диагностика. 18+</p>');
+ '<p class="sm ft">Ответы не отправляются и не сохраняются после закрытия страницы. Это тест для самостоятельного размышления. Он не ставит диагноз и не решает, нужен ли тебе психолог. 18+</p>');
  $('#go').onclick=function(){ans=[];orders=Q.map(function(q){return q.o.map(function(o,j){return j;});});i=0;step();};
 }
 function step(){
